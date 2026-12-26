@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nusantara Chess AI — Engine Catur Buatan Sendiri</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <!-- KOLOM KIRI: PAPAN CATUR + EVAL BAR -->
+    <section class="board-column">
+      <!-- Bar Pemain Atas (Lawan) -->
+      <div class="player-bar" id="topPlayerBar">
+        <div class="player-info">
+          <div class="avatar ai" id="topAvatar">AI</div>
+          <div class="player-meta">
+            <div class="player-name-row">
+              <span class="player-name" id="topName">Nusantara AI</span>
+              <span class="badge master" id="topBadge">Sangat Jago</span>
+            </div>
+            <div class="captured-row" id="topCaptured"></div>
+          </div>
+        </div>
+        <div class="thinking-pill" id="thinkingPill">
+          <span class="spinner"></span>
+          <span>Sedang mikir...</span>
+        </div>
+      </div>
+
+      <!-- Papan + Bar Evaluasi -->
+      <div class="board-stage">
+        <div class="eval-bar" id="evalBar" title="Bar Evaluasi Keunggulan">
+          <div class="eval-fill-white" id="evalFillWhite"></div>
+          <span class="eval-score-label bottom" id="evalScoreLabel">0.0</span>
+        </div>
+
+        <div class="board-wrapper">
+          <div class="chessboard" id="chessboard"></div>
+          <svg class="board-overlay-svg" id="boardOverlaySvg" viewBox="0 0 100 100"></svg>
+
+          <!-- Modal Promosi Pion -->
+          <div class="board-modal-backdrop" id="promoModal">
+            <div class="promo-card">
+              <div class="promo-title">Pilih Promosi Pion</div>
+              <div class="promo-choices" id="promoChoices"></div>
+            </div>
+          </div>
+
+          <!-- Modal Permainan Selesai -->
+          <div class="board-modal-backdrop" id="gameoverModal">
+            <div class="gameover-card">
+              <div class="gameover-title" id="gameoverTitle">Skakmat!</div>
+              <div class="gameover-sub" id="gameoverSub">Pertandingan selesai.</div>
+              <div class="gameover-actions">
+                <button type="button" class="btn btn-primary" id="btnRematch">Main Lagi</button>
+                <button type="button" class="btn" id="btnCloseGameover">Lihat Papan</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar Pemain Bawah (Kamu) -->
+      <div class="player-bar" id="bottomPlayerBar">
+        <div class="player-info">
+          <div class="avatar human" id="bottomAvatar">KM</div>
+          <div class="player-meta">
+            <div class="player-name-row">
+              <span class="player-name" id="bottomName">Kamu</span>
+              <span class="badge" id="bottomBadge">Putih</span>
+            </div>
+            <div class="captured-row" id="bottomCaptured"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KOLOM KANAN: KONTROL, TELEMETRI OTAK AI & RIWAYAT -->
+    <aside class="sidebar-column">
+      <div class="brand-header">
+        <div class="brand-title">
+          <span>♟️ Nusantara Chess AI</span>
+        </div>
+        <div class="theme-pills" title="Ganti Tema Papan">
+          <button type="button" class="theme-dot green active" data-theme="green" aria-label="Tema Hijau"></button>
+          <button type="button" class="theme-dot wood" data-theme="wood" aria-label="Tema Kayu"></button>
+          <button type="button" class="theme-dot slate" data-theme="slate" aria-label="Tema Biru Abu"></button>
+        </div>
+      </div>
+
+      <div class="status-banner" id="statusBanner">
+        <span id="statusText">Giliran Kamu (Putih)</span>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <label for="difficultySelect">Tingkat Kepintaran AI</label>
+          <span>100% Pure Engine</span>
+        </div>
+        <select id="difficultySelect" class="select-input">
+          <option value="casual">Santai — Pemula</option>
+          <option value="club">Menengah — Pemain Klub</option>
+          <option value="tournament">Kuat — Turnamen (1.2 dtk)</option>
+          <option value="master" selected>Sangat Jago — Master (2.5 dtk)</option>
+          <option value="brutal">Mode Brutal — Maksimal (5 dtk)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <div class="control-label-row">
+          <span>Mulai Permainan Baru</span>
+        </div>
+        <div class="new-game-row">
+          <button type="button" class="btn btn-primary" id="btnNewWhite">Main Putih</button>
+          <button type="button" class="btn" id="btnNewBlack">Main Hitam</button>
+          <button type="button" class="btn" id="btnNewRandom">Acak</button>
+        </div>
+      </div>
+
+      <div class="action-grid">
+        <button type="button" class="btn" id="btnUndo">↩ Undo Langkah</button>
+        <button type="button" class="btn" id="btnHint">💡 Saran Langkah</button>
+        <button type="button" class="btn" id="btnFlip">⇅ Putar Papan</button>
+        <button type="button" class="btn" id="btnSound">Suara: ON</button>
+      </div>
+
+      <!-- Statistik Live Otak AI -->
+      <div class="engine-card">
+        <div class="engine-card-header">
+          <span>Monitor Otak AI</span>
+          <span>Alpha-Beta PVS + PeSTO</span>
+        </div>
+        <div class="engine-metrics">
+          <div class="metric-box">
+            <div class="metric-label">Kedalaman</div>
+            <div class="metric-val" id="metricDepth">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Kecepatan</div>
+            <div class="metric-val" id="metricSpeed">-</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Evaluasi</div>
+            <div class="metric-val" id="metricEval">0.0</div>
+          </div>
+        </div>
+        <div class="pv-line" id="pvLine">Prediksi: Siap bertanding</div>
+      </div>
+
+      <!-- Riwayat Langkah -->
+      <div class="history-box">
+        <div class="control-label-row">
+          <span>Riwayat Langkah</span>
+        </div>
+        <div class="history-scroll" id="historyScroll"></div>
+        <div class="footer-tools">
+          <button type="button" class="btn" id="btnCopyPGN" style="flex:1; font-size:12px; padding:6px 8px;">Salin PGN</button>
+          <button type="button" class="btn" id="btnCopyFEN" style="flex:1; font-size:12px; padding:6px 8px;">Salin FEN</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="drag-ghost" id="dragGhost"></div>
+  <div class="toast" id="toast"></div>
+
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
